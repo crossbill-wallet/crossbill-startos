@@ -11,6 +11,7 @@ import {
   bitcoindMount,
   dataDir,
   dataMounts,
+  kdboxDashboard,
   lightningForkDashboard,
   uiPort,
 } from './utils'
@@ -27,6 +28,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     })
     .const()
   const lightningFork = await lightningForkDashboard(effects)
+  const kdbox = await kdboxDashboard(effects)
   const torSocks = await sdk.host
     .getBridgeAddress(effects, {
       packageId: 'tor',
@@ -43,6 +45,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   }
   if (rpc) env.CROSSBILL_RPC_URL = `http://${rpc}`
   if (lightningFork) env.CROSSBILL_LF_URL = `http://${lightningFork}`
+  if (kdbox) env.CROSSBILL_KDBOX_URL = `http://${kdbox}`
   if (torSocks) env.CROSSBILL_TOR_SOCKS = torSocks
 
   return sdk.Daemons.of(effects).addDaemon('primary', {

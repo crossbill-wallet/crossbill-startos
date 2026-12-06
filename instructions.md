@@ -11,6 +11,7 @@
 - **Your Bitcoin node does the work.** Crossbill reads the chain and keeps its watch-only wallets in the node's `cormorant` wallet, the same one the Crossbill iPhone app and desktop Shrike use, so a wallet you already have there opens with no rescan.
 - **No seed words, ever.** You add a wallet from the key your Krux shows, and every send is signed on the Krux.
 - **Lightning,** when you pair Crossbill with Lightning Fork. If Lightning Fork runs on this server, Crossbill reaches it here directly.
+- **Mining,** when you pair Crossbill with the KD Box Dashboard, for Goldshell KD Box miners converted to BLAKE2b. If the dashboard runs on this server, Crossbill reaches it here directly.
 
 ## Getting set up
 
@@ -37,6 +38,14 @@ If the browser blocks the camera, allow it in the browser's settings for this si
 2. In Crossbill, open **Settings**, **Node and Lightning**, then **Lightning**, and choose **Scan**. With the dashboard on the same computer, use **Open a picture of the code** with a screenshot of it, or open Crossbill on your phone and scan the code there. The code works once, for five minutes.
 
 The dashboard lists the pairing as **Crossbill on StartOS**; remove it there to cut Crossbill off. Until you turn payments on, Crossbill shows balances and activity and makes invoices, but refuses every payment.
+
+### Mining
+
+1. Install **KD Box Dashboard** (0.2.0 or later) from the Crossbill registry and add your miners in it.
+2. In its Web UI, choose **Pair Crossbill** at the top.
+3. In Crossbill, open the **Mining** tab, choose **Pair with your dashboard**, then **Scan**. With the dashboard on the same computer, use **Open a picture of the code** with a screenshot of it, or **Paste** after the dashboard's **Copy**. The code works once, for ten minutes.
+
+The dashboard lists the pairing as **Crossbill on StartOS**; remove it there to cut Crossbill off. Contacts, which used to have the Mining tab's place, are in **Settings**.
 
 ### Actions
 

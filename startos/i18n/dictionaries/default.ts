@@ -30,6 +30,7 @@ const dict = {
   'Crossbill reads the chain and keeps its watch-only wallets in your Bitcoin node, which must follow the BLAKE2b chain.': 17,
   'Crossbill keeps its watch-only wallets in the node, so the node’s wallet must be on.': 18,
   'For Crossbill’s Lightning tab. When it is installed, Crossbill reaches its dashboard through StartOS.': 19,
+  'For Crossbill’s Mining tab. When it is installed, Crossbill reaches the dashboard through StartOS.': 23,
 
   // main.ts
   'Web Interface': 20,
