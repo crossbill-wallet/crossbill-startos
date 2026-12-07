@@ -70,18 +70,20 @@ Environment variables the package sets on every start:
 | `CROSSBILL_RPC_URL`         | Bitcoin's RPC on the StartOS bridge, `http://`; left out while unresolved |
 | `CROSSBILL_RPC_COOKIE_FILE` | `/mnt/bitcoin/.cookie`, read again for every call                         |
 | `CROSSBILL_LF_URL`          | Lightning Fork's dashboard on the bridge, `http://`, while it's installed |
+| `CROSSBILL_KDBOX_URL`       | The KD Box Dashboard on the bridge, `http://`, while it's installed       |
 | `CROSSBILL_TOR_SOCKS`       | Tor's SOCKS proxy on the bridge, while Tor is installed                   |
 
-`CROSSBILL_LIGHTNING_PAYMENTS` is never set, so `server-settings.json` decides. The network is the server's default, mainnet. Installing or removing Lightning Fork or Tor restarts Crossbill once, to pick the address up or drop it.
+`CROSSBILL_LIGHTNING_PAYMENTS` is never set, so `server-settings.json` decides. The network is the server's default, mainnet. Installing or removing Lightning Fork, the KD Box Dashboard or Tor restarts Crossbill once, to pick the address up or drop it.
 
 ## Dependencies
 
-Bitcoin is required; Lightning Fork is optional.
+Bitcoin is required; Lightning Fork and the KD Box Dashboard are optional.
 
 - **Bitcoin** (`bitcoind`), required, must be running with its `bitcoind` health check passing. Its `main` volume is mounted read-only at `/mnt/bitcoin` for the RPC cookie. Crossbill keeps its watch-only wallets in the node's `cormorant` wallet, the same one the iPhone app and desktop Shrike use, so the node's wallet must be on (see Tasks). The node must follow the BLAKE2b chain, which is Bitcoin Knots 29.4.1 or later; the pre-RDTS Knots flavor and Bitcoin Core follow the SHA-256 chain. A dependency cannot name a flavor, so any flavor is accepted at install. On the other chain Crossbill's page connects but shows "Not replay protected", and it refuses to send from a Krux.
 - **Lightning Fork** (`lightning-fork`), optional, kind `exists`. It counts as a current dependency while it is installed. Crossbill reaches its dashboard (host `dashboard`, port 3006) through the bridge, for the Lightning tab; pairing is still done in the page, with the dashboard's pairing code. Without it installed, a pairing reaches the dashboard's onion through Tor, if Tor is installed.
+- **KD Box Dashboard** (`kdbox-dashboard`), optional, kind `exists`. Crossbill reaches it (host `ui`, port 8080) through the bridge, for the Mining tab; pairing is done in the page, with the code from the dashboard's Pair Crossbill button (dashboard 0.2.0 or later). Without it installed, a pairing reaches the dashboard's onion through Tor, if Tor is installed.
 
-Tor is not declared: when installed, its SOCKS proxy is passed so the price, and a Lightning Fork on another server, can be reached through Tor.
+Tor is not declared: when installed, its SOCKS proxy is passed so the price, and a Lightning Fork or KD Box Dashboard on another server, can be reached through Tor.
 
 ## Network Access and Interfaces
 
@@ -91,7 +93,7 @@ One interface serves the page and its API.
 | --------- | ------- | ---- | -------- | ---- |
 | Web UI    | `ui`    | 8080 | HTTP     | `ui` |
 
-The server's own sign-in page guards everything but `/login` and `/api/health`. Outbound, the server reaches Bitcoin's RPC and Lightning Fork's dashboard over the bridge, a dashboard's onion through Tor when there's no Lightning Fork on this server, and the XBT price from Neoxa Exchange's public API (through Tor when the page asks for that).
+The server's own sign-in page guards everything but `/login` and `/api/health`. Outbound, the server reaches Bitcoin's RPC, Lightning Fork's dashboard and the KD Box Dashboard over the bridge, a dashboard's onion through Tor when it isn't on this server, and the XBT price from xbt.live's public API (through Tor when the page asks for that).
 
 ## Installation and First-Run Flow
 

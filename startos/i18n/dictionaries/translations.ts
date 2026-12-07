@@ -25,6 +25,7 @@ export default {
     20: 'Interfaz web',
     21: 'La interfaz web está lista',
     22: 'La interfaz web no está lista',
+    23: 'Para la pestaña Minería de Crossbill. Cuando está instalado, Crossbill llega al panel a través de StartOS.',
   },
   de_DE: {
     0: 'Weboberfläche',
@@ -50,6 +51,7 @@ export default {
     20: 'Weboberfläche',
     21: 'Die Weboberfläche ist bereit',
     22: 'Die Weboberfläche ist nicht bereit',
+    23: 'Für den Mining-Tab von Crossbill. Wenn es installiert ist, erreicht Crossbill das Dashboard über StartOS.',
   },
   pl_PL: {
     0: 'Interfejs webowy',
@@ -75,6 +77,7 @@ export default {
     20: 'Interfejs webowy',
     21: 'Interfejs webowy jest gotowy',
     22: 'Interfejs webowy nie jest gotowy',
+    23: 'Dla karty Kopanie w Crossbill. Gdy jest zainstalowany, Crossbill łączy się z panelem przez StartOS.',
   },
   fr_FR: {
     0: 'Interface web',
@@ -100,5 +103,6 @@ export default {
     20: 'Interface web',
     21: 'L’interface web est prête',
     22: 'L’interface web n’est pas prête',
+    23: 'Pour l’onglet Minage de Crossbill. Lorsqu’il est installé, Crossbill atteint le tableau de bord via StartOS.',
   },
 } satisfies Record<string, LangDict>

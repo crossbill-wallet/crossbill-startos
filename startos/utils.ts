@@ -22,6 +22,23 @@ export const lightningForkDashboard = (effects: T.Effects) =>
     })
     .const()
 
+// From kdbox-dashboard-startos's startos/interfaces.ts and utils.ts. Copied,
+// not imported, as with Lightning Fork above.
+export const kdboxDashboardId = 'kdbox-dashboard'
+export const kdboxDashboardHostId = 'ui'
+export const kdboxDashboardPort = 8080
+
+/** The KD Box Dashboard on the bridge, for the Mining tab, or null when it isn't installed. */
+export const kdboxDashboard = (effects: T.Effects) =>
+  sdk.host
+    .getBridgeAddress(effects, {
+      packageId: kdboxDashboardId,
+      hostId: kdboxDashboardHostId,
+      internalPort: kdboxDashboardPort,
+      ssl: false,
+    })
+    .const()
+
 export const dataMounts = sdk.Mounts.of().mountVolume({
   volumeId: 'main',
   subpath: null,

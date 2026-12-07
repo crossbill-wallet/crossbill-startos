@@ -1,7 +1,12 @@
 import { autoconfig } from 'bitcoin-core-startos/startos/actions/config/autoconfig'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { lightningForkDashboard, lightningForkId } from './utils'
+import {
+  kdboxDashboard,
+  kdboxDashboardId,
+  lightningForkDashboard,
+  lightningForkId,
+} from './utils'
 
 // '*': a range cannot name a flavor, and the BLAKE2b chain is a flavor of
 // bitcoind. Crossbill itself refuses a node on another chain.
@@ -44,6 +49,20 @@ const lightningFork = sdk.Dependency.optional(lightningForkId, {
     (await lightningForkDashboard(effects)) !== null,
 })
 
+const kdbox = sdk.Dependency.optional(kdboxDashboardId, {
+  description: i18n(
+    'For Crossbill’s Mining tab. When it is installed, Crossbill reaches the dashboard through StartOS.',
+  ),
+  metadata: {
+    title: 'KD Box Dashboard',
+    icon: 'https://raw.githubusercontent.com/crossbill-wallet/kdbox-dashboard-startos/1e7b3b51cde650129e865718d7dda9fafd6f115d/icon.png',
+  },
+  versionRange: '*',
+  kind: 'exists',
+  enabled: async ({ effects }) => (await kdboxDashboard(effects)) !== null,
+})
+
 export const dependencies = sdk.Dependencies.of()
   .addDependency(bitcoin)
   .addDependency(lightningFork)
+  .addDependency(kdbox)
