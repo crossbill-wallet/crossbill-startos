@@ -11,6 +11,7 @@
 - **Your Bitcoin node does the work.** Crossbill reads the chain and keeps its watch-only wallets in the node's `cormorant` wallet, the same one the Crossbill iPhone app and desktop Shrike use, so a wallet you already have there opens with no rescan.
 - **No seed words, ever.** You add a wallet from the key your Krux shows, and every send is signed on the Krux.
 - **Lightning,** when you pair Crossbill with Lightning Fork. If Lightning Fork runs on this server, Crossbill reaches it here directly.
+- **Swap on DEX,** when you pair Crossbill with BasicSwap: buy XBT from other people, follow your swaps, and move coins in and out of BasicSwap's wallets, from the Market tab. Crossbill reaches BasicSwap through Tor, so it needs Tor installed on this server.
 - **Mining,** when you pair Crossbill with the KD Box Dashboard, for Goldshell KD Box miners converted to BLAKE2b. If the dashboard runs on this server, Crossbill reaches it here directly.
 
 ## Getting set up
@@ -47,10 +48,22 @@ The dashboard lists the pairing as **Crossbill on StartOS**; remove it there to 
 
 The dashboard lists the pairing as **Crossbill on StartOS**; remove it there to cut Crossbill off. Contacts, which used to have the Mining tab's place, are in **Settings**.
 
+### Swap on DEX
+
+1. Install **Tor** on this server if it isn't installed: Crossbill reaches BasicSwap at its Tor address, including a BasicSwap on this same server.
+2. In StartOS, open **BasicSwap**, then **Interfaces**, and copy the **Tor** address, the one ending in `.onion`. If there isn't one, add a Tor address to the interface first.
+3. Open BasicSwap's **Actions** and run **Show website password**.
+4. In Crossbill, open the **Market** tab and choose **Swap on DEX**, then **Pair BasicSwap**. Paste the address, type the password and choose **Connect**. The first time can take a minute.
+
+Until you run **Turn On Swap Spending**, Swap on DEX shows the order book, your swaps and BasicSwap's wallets with their deposit addresses, and plans a buy, but refuses every bid and withdrawal. That password can do everything on your BasicSwap, so with spending on, anyone who can sign in to Crossbill can withdraw from its wallets.
+
+BasicSwap keeps no list of paired apps. To cut Crossbill off, run **Rotate website password** on BasicSwap, or choose **Unpair from this BasicSwap** in Crossbill's Settings, Swap on DEX.
+
 ### Actions
 
 - **Set Password:** makes a new random password and signs out every open session. Run it if you lose the password, or want to sign everyone out.
 - **Turn On Lightning Payments / Turn Off Lightning Payments:** lets the Crossbill page pay from Lightning Fork, or stops it. Takes effect straight away. Once it's on, anyone who can sign in to Crossbill can pay, so keep the password to yourself.
+- **Turn On Swap Spending / Turn Off Swap Spending:** lets Swap on DEX bid, buy and withdraw through your BasicSwap, or stops it. Takes effect straight away. Once it's on, anyone who can sign in to Crossbill can trade with and withdraw from every wallet in BasicSwap.
 
 ## Limitations
 
