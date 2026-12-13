@@ -43,13 +43,13 @@ To look inside a running install: `start-cli package attach crossbill -n crossbi
 
 One volume, `main`, mounted at `/data`, holds everything the server keeps. Bitcoin's own `main` volume is mounted read-only at `/mnt/bitcoin`, for its `.cookie` file only.
 
-| Path in `/data`        | What it is                                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `app/`                 | The page's own files: settings, wallets' public keys and history, labels, contacts                              |
-| `vault.json`           | What the iPhone app keeps in the Keychain, less seed words: the two-factor key and Lightning Fork's pairing key |
-| `auth.json`            | The sign-in password's scrypt hash and the session epoch                                                        |
-| `server-settings.json` | Settings only StartOS changes: whether Lightning payments are on                                                |
-| `initial-password.txt` | Made only if the server ever starts without a password, which the Set Password task prevents                    |
+| Path in `/data`        | What it is                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`                 | The page's own files: settings, wallets' public keys and history, labels, contacts                                                            |
+| `vault.json`           | What the iPhone app keeps in the Keychain, less seed words: the two-factor key, Lightning Fork's pairing key and BasicSwap's website password |
+| `auth.json`            | The sign-in password's scrypt hash and the session epoch                                                                                      |
+| `server-settings.json` | Settings only StartOS changes: whether Lightning payments and Swap spending are on                                                            |
+| `initial-password.txt` | Made only if the server ever starts without a password, which the Set Password task prevents                                                  |
 
 No database: each file is plain JSON, written atomically. The server never stores seed words and refuses requests to.
 
@@ -58,7 +58,7 @@ No database: each file is plain JSON, written atomically. The server never store
 The package models two of the server's files and writes one of them. Everything is passed to the server as environment variables on each start, re-read on every launch; nothing is written into a configuration file.
 
 - **`auth.json`** is written only by the server (`set-password`, which the Set Password action runs). The package reads it to know whether a password is set (a `hash` field). A hand edit that breaks it locks every session out until Set Password runs again.
-- **`server-settings.json`** holds `lightningPayments`. The Lightning payments action merges `true` or `false` into it; the server's own `lightning-payments on|off` command writes the same key. The server reads it on every request, so a change takes effect at once, and a hand edit survives. Payments are on only when the value is exactly `true`.
+- **`server-settings.json`** holds `lightningPayments` and `swapSpending`. The Lightning payments and Swap spending actions each merge `true` or `false` into their key; the server's own `lightning-payments on|off` and `swap-spending on|off` commands write the same keys. The server reads the file on every request, so a change takes effect at once, and a hand edit survives. Each is on only when its value is exactly `true`.
 
 Environment variables the package sets on every start:
 
@@ -73,7 +73,7 @@ Environment variables the package sets on every start:
 | `CROSSBILL_KDBOX_URL`       | The KD Box Dashboard on the bridge, `http://`, while it's installed       |
 | `CROSSBILL_TOR_SOCKS`       | Tor's SOCKS proxy on the bridge, while Tor is installed                   |
 
-`CROSSBILL_LIGHTNING_PAYMENTS` is never set, so `server-settings.json` decides. The network is the server's default, mainnet. Installing or removing Lightning Fork, the KD Box Dashboard or Tor restarts Crossbill once, to pick the address up or drop it.
+`CROSSBILL_LIGHTNING_PAYMENTS` and `CROSSBILL_SWAP_SPENDING` are never set, so `server-settings.json` decides. The network is the server's default, mainnet. Installing or removing Lightning Fork, the KD Box Dashboard or Tor restarts Crossbill once, to pick the address up or drop it.
 
 ## Dependencies
 
@@ -83,7 +83,9 @@ Bitcoin is required; Lightning Fork and the KD Box Dashboard are optional.
 - **Lightning Fork** (`lightning-fork`), optional, kind `exists`. It counts as a current dependency while it is installed. Crossbill reaches its dashboard (host `dashboard`, port 3006) through the bridge, for the Lightning tab; pairing is still done in the page, with the dashboard's pairing code. Without it installed, a pairing reaches the dashboard's onion through Tor, if Tor is installed.
 - **KD Box Dashboard** (`kdbox-dashboard`), optional, kind `exists`. Crossbill reaches it (host `ui`, port 8080) through the bridge, for the Mining tab; pairing is done in the page, with the code from the dashboard's Pair Crossbill button (dashboard 0.2.0 or later). Without it installed, a pairing reaches the dashboard's onion through Tor, if Tor is installed.
 
-Tor is not declared: when installed, its SOCKS proxy is passed so the price, and a Lightning Fork or KD Box Dashboard on another server, can be reached through Tor.
+Tor is not declared: when installed, its SOCKS proxy is passed so the price, a Lightning Fork or KD Box Dashboard on another server, and BasicSwap can be reached through Tor.
+
+BasicSwap (`basicswap`) is not declared either. Swap on DEX reaches it only at the onion address typed into the page, through Tor, even when BasicSwap is installed on this server: its gateway answers only its registered addresses, and none of those is on the bridge. Without Tor installed, pairing says so.
 
 ## Network Access and Interfaces
 
@@ -93,7 +95,7 @@ One interface serves the page and its API.
 | --------- | ------- | ---- | -------- | ---- |
 | Web UI    | `ui`    | 8080 | HTTP     | `ui` |
 
-The server's own sign-in page guards everything but `/login` and `/api/health`. Outbound, the server reaches Bitcoin's RPC, Lightning Fork's dashboard and the KD Box Dashboard over the bridge, a dashboard's onion through Tor when it isn't on this server, and the XBT price from xbt.live's public API (through Tor when the page asks for that).
+The server's own sign-in page guards everything but `/login` and `/api/health`. Outbound, the server reaches Bitcoin's RPC, Lightning Fork's dashboard and the KD Box Dashboard over the bridge, a dashboard's onion through Tor when it isn't on this server, BasicSwap's onion through Tor for Swap on DEX (only the calls it makes, and only the session cookie), and the XBT price from xbt.live's public API (through Tor when the page asks for that).
 
 ## Installation and First-Run Flow
 
@@ -103,6 +105,7 @@ Two critical tasks must be done before the first start: Set Password on Crossbil
 
 - **Set Password** (`set-password`). Run on install (a critical task asks for it) and whenever the password is lost or should change. Runs `node server/main.ts set-password` with a new random 24-character password, which replaces `auth.json` and signs out every session. Takes a second or two, works with the service running or stopped, and is safe to repeat; each run makes a new password. Returns the password once, masked and copyable. It is not stored anywhere in clear.
 - **Turn On / Turn Off Lightning Payments** (`lightning-payments`). Off by default. On, the page can pay from Lightning Fork; off, the server refuses every payment before it reaches the node, while invoices, balances and activity keep working. Flips `lightningPayments` in `server-settings.json`, effective at once with no restart. Safe to repeat. Turning it on warns that anyone who can sign in can then pay.
+- **Turn On / Turn Off Swap Spending** (`swap-spending`). Off by default. On, Swap on DEX can place bids, place a Smart Buy, abandon a swap and withdraw from BasicSwap's wallets; off, the server answers each of those itself, before it reaches BasicSwap, while the order book, swaps, wallets, deposit addresses and buy plans keep working. Flips `swapSpending` in `server-settings.json`, effective at once with no restart. Safe to repeat. Turning it on warns that anyone who can sign in can then trade and withdraw.
 
 ## Tasks
 
@@ -121,7 +124,7 @@ The check does not reach the node. When the page can't reach it, the page says w
 
 ## Backups and Restore
 
-The `main` volume is copied whole. A restore brings back the password, two-factor, Lightning Fork's pairing, and every wallet's public data, labels and contacts.
+The `main` volume is copied whole. A restore brings back the password, two-factor, Lightning Fork's pairing, the Swap on DEX pairing with BasicSwap's website password, both spending settings, and every wallet's public data, labels and contacts.
 
 The node's `cormorant` wallet is Bitcoin's data, not Crossbill's, and is not in this backup. A restored Lightning pairing works only while that Lightning Fork still lists it.
 

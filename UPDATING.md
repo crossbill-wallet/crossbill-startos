@@ -30,5 +30,5 @@ git -C upstream-project tag --sort=-creatordate | head -1
    on the same upstream version raises the revision instead (`0.4.2:1`).
 3. Read upstream's `CHANGELOG.md` and `docs/server.md` for changes to the server's settings
    (`CROSSBILL_*` variables), its data folder, or its command line (`set-password`,
-   `lightning-payments`), which `startos/main.ts`, `startos/utils.ts` and the file models depend on.
-4. `make`, then install and check sign-in, a node connection and a Lightning pairing.
+   `lightning-payments`, `swap-spending`), which `startos/main.ts`, `startos/utils.ts` and the file models depend on.
+4. `make`, then install and check sign-in, a node connection, a Lightning pairing and a Swap on DEX pairing.

@@ -23,6 +23,17 @@ const dict = {
   'Crossbill now refuses every Lightning payment.': 14,
   'Crossbill can now pay on Lightning, straight away.': 15,
 
+  // actions/swapSpending.ts
+  'Turn Off Swap Spending': 24,
+  'Turn On Swap Spending': 25,
+  'Swap spending is on: the Crossbill page can bid, buy and withdraw through your BasicSwap. Turn it off to refuse those before they reach BasicSwap. The order book, your swaps and the wallets keep showing.': 26,
+  'Swap spending is off: Swap on DEX shows the order book, your swaps and BasicSwap’s wallets, but Crossbill refuses every bid and withdrawal before it reaches BasicSwap. Turn it on to trade and withdraw from the Crossbill page.': 27,
+  'Once this is on, anyone who can sign in to Crossbill can trade with and withdraw from every wallet in your BasicSwap.': 28,
+  'Swap Spending Off': 29,
+  'Swap Spending On': 30,
+  'Crossbill now refuses every bid and withdrawal in Swap on DEX.': 31,
+  'Swap on DEX can now bid and withdraw, straight away.': 32,
+
   // init/watchPassword.ts
   'Set the password for signing in to Crossbill': 16,
 
